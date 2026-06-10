@@ -1,7 +1,6 @@
 # ZKP-UC profile
 
-Source files for the **Zero-Knowledge Proof Usage-Control profile for ODRL**, published under the persistent namespace
-`https://w3id.org/zkp-uc/v1/`.
+Source files for the **Zero-Knowledge Proof Usage-Control profile for ODRL**, published under the persistent namespace `https://w3id.org/zkp-uc/v1/`.
 
 | File              | Role                                                             |
 |-------------------|------------------------------------------------------------------|

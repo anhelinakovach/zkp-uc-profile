@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZKP-UC — ODRL profile for zero-knowledge usage-control proofs</title>
+  <link rel="alternate" type="text/turtle" title="ZKP-UC profile (Turtle)" href="profile.ttl">
+  <link rel="alternate" type="application/ld+json" title="ZKP-UC JSON-LD context" href="context.jsonld">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+           max-width: 760px; margin: 2.5rem auto; padding: 0 1.25rem; color: #222; line-height: 1.55; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid #e5e5e5; padding-bottom: 0.25rem; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono", monospace; font-size: 0.9rem; }
+    pre { background: #f7f7f8; padding: 0.9rem 1rem; border-radius: 4px; overflow-x: auto; }
+    .meta { color: #555; font-size: 0.9rem; margin-top: 0.25rem; }
+    table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1rem; }
+    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #eee; vertical-align: top; font-size: 0.92rem; }
+    th { background: #fafafa; }
+    .term { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #eee; color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>ZKP-UC</h1>
+  <p class="meta">
+    Zero-Knowledge Proof Usage-Control profile for ODRL ·
+    namespace <code>https://w3id.org/zkp-uc/v1/</code>
+  </p>
+
+  <p>
+    ZKP-UC is an <a href="https://www.w3.org/TR/odrl-model/">ODRL</a>
+    profile that introduces the vocabulary required to declare, inside
+    an ODRL policy, that compliance with a permission, prohibition, or
+    obligation must be proved cryptographically through zero-knowledge
+    proofs and verified on a distributed ledger.
+  </p>
+
+  <h2>Terms</h2>
+  <table>
+    <thead>
+      <tr><th>Term</th><th>Type</th><th>Definition</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="term">zkp:verifyProof</td>
+        <td><code>odrl:Action</code></td>
+        <td>
+          Duty action signalling that the assignee (or, for
+          self-obligations, the assigner) must generate a
+          zero-knowledge proof of compliance with every constraint of
+          the rule to which this duty is attached, and submit it for
+          on-chain verification. The duty applies to the rule as a
+          whole: a single <code>zkp:verifyProof</code> duty triggers
+          proof generation for every verifiable constraint under the
+          same permission, prohibition, or obligation.
+        </td>
+      </tr>
+      <tr>
+        <td class="term">zkp:proofInterval</td>
+        <td><code>odrl:LeftOperand</code></td>
+        <td>
+          Maximum interval between successive compliance proofs, used
+          as a constraint on the <code>zkp:verifyProof</code> duty to
+          declare the agreed proof cadence (ISO 8601 duration, e.g.
+          <code>PT24H</code>, <code>PT30M</code>). When omitted, proof
+          generation is triggered per data-plane event.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Example</h2>
+  <pre>{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    { "zkp": "https://w3id.org/zkp-uc/v1/" }
+  ],
+  "@type": "Agreement",
+  "@id": "urn:agreement:example:demo",
+  "profile": "https://w3id.org/zkp-uc/v1/",
+  "permission": [{
+    "action": "use",
+    "constraint": [{
+      "leftOperand": "count",
+      "operator": "lteq",
+      "rightOperand": { "@value": "500", "@type": "xsd:integer" }
+    }],
+    "duty": [{
+      "action": { "@id": "zkp:verifyProof" },
+      "constraint": [{
+        "leftOperand": "zkp:proofInterval",
+        "operator": "lteq",
+        "rightOperand": "PT24H"
+      }]
+    }]
+  }]
+}</pre>
+
+  <h2>Serialisations</h2>
+  <ul>
+    <li><a href="profile.ttl">profile.ttl</a> — RDF/Turtle definition of the profile.</li>
+    <li><a href="context.jsonld">context.jsonld</a> — JSON-LD <code>@context</code> shortcut for use inside ODRL policy documents.</li>
+  </ul>
+
+  <h2>Conformance</h2>
+  <p>
+    An ODRL policy conforms to this profile when its <code>profile</code>
+    property includes <code>https://w3id.org/zkp-uc/v1/</code> and its
+    use of <code>zkp:verifyProof</code> and <code>zkp:proofInterval</code>
+    is consistent with the term definitions above.
+  </p>
+
+  <footer>
+    Persistent identifier maintained through the
+    <a href="https://github.com/perma-id/w3id.org">W3C Permanent Identifier Community Group</a>.
+  </footer>
+</body>
+</html>

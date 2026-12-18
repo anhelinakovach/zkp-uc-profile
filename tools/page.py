@@ -104,8 +104,6 @@ def render(graph, examples):
         f'<td>{next(KINDS[k] for k in graph.objects(t, RDF.type) if k in KINDS)}</td>'
         f'<td>{esc(one(graph, t, SKOS.definition))}</td></tr>' for t in TERMS)
     terms = "".join(term_section(graph, t) for t in TERMS)
-    shapes = sorted({str(m) for m in graph.objects(None, URIRef("http://www.w3.org/ns/shacl#message"))})
-    conformance = "".join(f"<li>{esc(m)}.</li>" for m in shapes)
     examples_html = "".join(example(p) for p in examples)
     pattern_table, pattern_details = pattern_rows()
     downloads = [("profile.ttl", "Vocabulary, Turtle"), ("profile.jsonld", "Vocabulary, JSON-LD"),
@@ -133,8 +131,8 @@ def render(graph, examples):
 <nav><ul>
 <li><a href="#overview">Overview</a></li><li><a href="#terms">Terms</a></li><li><a href="#policies">Writing a policy</a></li>
 <li><a href="#semantics">Semantics</a></li><li><a href="#alignment">Alignment with ODRL 2.2</a></li>
-<li><a href="#conformance">Conformance</a></li><li><a href="#examples">Examples</a></li><li><a href="#patterns">Policy patterns</a></li>
-<li><a href="#changes">Changes</a></li><li><a href="#downloads">Downloads</a></li>
+<li><a href="#examples">Examples</a></li><li><a href="#patterns">Policy patterns</a></li>
+<li><a href="#downloads">Downloads</a></li>
 </ul></nav>
 </header>
 <main>
@@ -167,10 +165,6 @@ def render(graph, examples):
 <li>The examples conform to the SHACL shapes of the ODRL Information Model published in <a href="https://github.com/w3c/poe">w3c/poe</a>.</li>
 </ul>
 
-<h2 id="conformance">Conformance</h2>
-<p>A policy conforms to the profile if it conforms to the ODRL Information Model and to the <a href="shapes.ttl">SHACL shapes</a> of the profile, which check the following.</p>
-<ul>{conformance}</ul>
-
 <h2 id="examples">Examples</h2>
 <p>The three agreements of the industrial use case. Agreement 3 combines a permission duty with a 24-hour interval and an obligation of the provider that a second obligation covers every 30 minutes through <code>zkp:provedRule</code>. Agreement 2 omits the interval, so an attestation is due after every transfer. The party identifiers are placeholders.</p>
 {examples_html}
@@ -179,9 +173,6 @@ def render(graph, examples):
 <p>One complete agreement for every policy pattern that the circuits enforce, each with the constraint of the pattern under a <code>zkp:verifyProof</code> duty with a 24-hour interval, except data freshness, which a <code>zkp:verifyProof</code> obligation covers every 30 minutes. Category 1 patterns are measured by the proving party, and category 2 patterns are certified by a trusted attester. Refined actions use the <code>rdf:value</code> form of the ODRL Information Model, and units, areas and currencies are IRIs.</p>
 <div class="scroll"><table><tr><th>Pattern</th><th>Category</th><th>ODRL constraint</th><th>Agreement</th></tr>{pattern_table}</table></div>
 {pattern_details}
-
-<h2 id="changes">Changes</h2>
-<p>Version 1.1.0 adds <code>zkp:provedRule</code>, restricts <code>zkp:verifyProof</code> to a duty of a permission or a policy-level obligation, defines <code>zkp:proofInterval</code> as the time elapsed since the latest accepted attestation, declares <code>zkp:verifyProof</code> as included in <code>odrl:use</code>, and adds the SHACL shapes and one example agreement for every policy pattern. Policies that used <code>zkp:verifyProof</code> as a duty of a permission are unchanged.</p>
 
 <h2 id="downloads">Downloads</h2>
 <div class="scroll"><table><tr><th>File</th><th>Content</th></tr>{downloads_html}</table></div>

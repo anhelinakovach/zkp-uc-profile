@@ -45,12 +45,6 @@ def profile_graph():
     return graph
 
 
-def shapes_graph():
-    graph = Graph(bind_namespaces="none")
-    graph.parse(ROOT / "shapes.ttl", format="turtle")
-    return graph
-
-
 def examples():
     return sorted((ROOT / "examples").glob("*.jsonld"))
 
@@ -115,7 +109,7 @@ def outputs():
         "profile.jsonld": (json.dumps(nodes, indent=2, sort_keys=True) + "\n", profile),
         "profile.rdf": (sorted_rdfxml(profile.serialize(format="xml")), profile),
         "prof.ttl": (prof_graph(profile).serialize(format="turtle"), prof_graph(profile)),
-        "index.html": (render(profile + shapes_graph(), examples()), None),
+        "index.html": (render(profile, examples()), None),
     }
 
 

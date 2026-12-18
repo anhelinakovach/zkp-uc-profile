@@ -81,8 +81,8 @@ main { padding-bottom: 3rem; }
 <nav><ul>
 <li><a href="#overview">Overview</a></li><li><a href="#terms">Terms</a></li><li><a href="#policies">Writing a policy</a></li>
 <li><a href="#semantics">Semantics</a></li><li><a href="#alignment">Alignment with ODRL 2.2</a></li>
-<li><a href="#conformance">Conformance</a></li><li><a href="#examples">Examples</a></li><li><a href="#patterns">Policy patterns</a></li>
-<li><a href="#changes">Changes</a></li><li><a href="#downloads">Downloads</a></li>
+<li><a href="#examples">Examples</a></li><li><a href="#patterns">Policy patterns</a></li>
+<li><a href="#downloads">Downloads</a></li>
 </ul></nav>
 </header>
 <main>
@@ -141,10 +141,6 @@ main { padding-bottom: 3rem; }
 <li><code>zkp:provedRule</code> refers to a rule by its <code>uid</code>, which ODRL allows on every Rule so that other rules can reference it.</li>
 <li>The examples conform to the SHACL shapes of the ODRL Information Model published in <a href="https://github.com/w3c/poe">w3c/poe</a>.</li>
 </ul>
-
-<h2 id="conformance">Conformance</h2>
-<p>A policy conforms to the profile if it conforms to the ODRL Information Model and to the <a href="shapes.ttl">SHACL shapes</a> of the profile, which check the following.</p>
-<ul><li>A policy that uses a term of the zkp-uc profile must declare https://w3id.org/zkp-uc/v1/ in its profile property.</li><li>A rule must be covered by at most one zkp:verifyProof duty or obligation.</li><li>A zkp:verifyProof duty covers the permission it is attached to and carries no zkp:provedRule refinement.</li><li>A zkp:verifyProof obligation must carry exactly one zkp:provedRule refinement.</li><li>The right operand of zkp:proofInterval must be an xsd:dayTimeDuration literal.</li><li>The zkp:provedRule of a zkp:verifyProof obligation must name, by its uid, another rule of the same policy that is not itself a zkp:verifyProof rule.</li><li>zkp:proofInterval constrains a zkp:verifyProof duty or obligation, and nothing else.</li><li>zkp:proofInterval takes the operator lteq, lt or eq.</li><li>zkp:provedRule appears only in a refinement of zkp:verifyProof, with the operator eq and an IRI as right operand.</li><li>zkp:verifyProof is the action of a duty of a permission or of a policy-level obligation, not of a permission or a prohibition.</li></ul>
 
 <h2 id="examples">Examples</h2>
 <p>The three agreements of the industrial use case. Agreement 3 combines a permission duty with a 24-hour interval and an obligation of the provider that a second obligation covers every 30 minutes through <code>zkp:provedRule</code>. Agreement 2 omits the interval, so an attestation is due after every transfer. The party identifiers are placeholders.</p>
@@ -911,9 +907,6 @@ main { padding-bottom: 3rem; }
     }
   ]
 }</code></pre></details>
-
-<h2 id="changes">Changes</h2>
-<p>Version 1.1.0 adds <code>zkp:provedRule</code>, restricts <code>zkp:verifyProof</code> to a duty of a permission or a policy-level obligation, defines <code>zkp:proofInterval</code> as the time elapsed since the latest accepted attestation, declares <code>zkp:verifyProof</code> as included in <code>odrl:use</code>, and adds the SHACL shapes and one example agreement for every policy pattern. Policies that used <code>zkp:verifyProof</code> as a duty of a permission are unchanged.</p>
 
 <h2 id="downloads">Downloads</h2>
 <div class="scroll"><table><tr><th>File</th><th>Content</th></tr><tr><td><a href="profile.ttl"><code>profile.ttl</code></a></td><td>Vocabulary, Turtle</td></tr><tr><td><a href="profile.jsonld"><code>profile.jsonld</code></a></td><td>Vocabulary, JSON-LD</td></tr><tr><td><a href="profile.rdf"><code>profile.rdf</code></a></td><td>Vocabulary, RDF/XML</td></tr><tr><td><a href="context.jsonld"><code>context.jsonld</code></a></td><td>JSON-LD context</td></tr><tr><td><a href="shapes.ttl"><code>shapes.ttl</code></a></td><td>SHACL shapes</td></tr><tr><td><a href="prof.ttl"><code>prof.ttl</code></a></td><td>Profile description, W3C PROF</td></tr></table></div>

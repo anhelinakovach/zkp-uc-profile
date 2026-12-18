@@ -1,0 +1,51 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    {
+      "zkp": "https://w3id.org/zkp-uc/v1/",
+      "ds": "https://w3id.org/dataspaces-policies/",
+      "xsd": "http://www.w3.org/2001/XMLSchema#"
+    }
+  ],
+  "@type": "Agreement",
+  "uid": "urn:agreement:example:bandwidth",
+  "profile": [
+    "https://w3id.org/zkp-uc/v1/",
+    "https://w3id.org/dataspaces-policies/"
+  ],
+  "permission": [
+    {
+      "assigner": "did:example:provider",
+      "assignee": "did:example:consumer",
+      "target": "urn:asset:telemetry:vibration",
+      "action": "use",
+      "constraint": [
+        {
+          "leftOperand": "ds:bandwidth",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "20",
+            "@type": "xsd:nonNegativeInteger"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": {
+            "@id": "zkp:verifyProof"
+          },
+          "constraint": [
+            {
+              "leftOperand": "zkp:proofInterval",
+              "operator": "lteq",
+              "rightOperand": {
+                "@value": "PT24H",
+                "@type": "xsd:dayTimeDuration"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

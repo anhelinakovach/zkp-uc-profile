@@ -1,119 +1,923 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZKP-UC — ODRL profile for zero-knowledge usage-control proofs</title>
-  <link rel="alternate" type="text/turtle" title="ZKP-UC profile (Turtle)" href="profile.ttl">
-  <link rel="alternate" type="application/ld+json" title="ZKP-UC JSON-LD context" href="context.jsonld">
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-           max-width: 760px; margin: 2.5rem auto; padding: 0 1.25rem; color: #222; line-height: 1.55; }
-    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
-    h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid #e5e5e5; padding-bottom: 0.25rem; }
-    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono", monospace; font-size: 0.9rem; }
-    pre { background: #f7f7f8; padding: 0.9rem 1rem; border-radius: 4px; overflow-x: auto; }
-    .meta { color: #555; font-size: 0.9rem; margin-top: 0.25rem; }
-    table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1rem; }
-    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #eee; vertical-align: top; font-size: 0.92rem; }
-    th { background: #fafafa; }
-    .term { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #eee; color: #666; font-size: 0.85rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZKP-UC: Zero-Knowledge Proof Usage-Control profile for ODRL</title>
+<link rel="alternate" type="text/turtle" href="profile.ttl">
+<link rel="alternate" type="application/ld+json" href="profile.jsonld">
+<link rel="alternate" type="application/rdf+xml" href="profile.rdf">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #566170;
+  --line: #d0d7de;
+  --accent: #0b5cad;
+  --code: #f3f5f7;
+  --mark: #fff3bf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1419;
+    --fg: #e4e9ee;
+    --muted: #9ba7b4;
+    --line: #2d3640;
+    --accent: #6db3f2;
+    --code: #19202a;
+    --mark: #4a3f10;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+header, nav, main { max-width: 62rem; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 2rem; }
+header nav { padding: 0; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 0.75rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+p, li, dd { max-width: 48rem; }
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+code { background: var(--code); padding: 0.1em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code); padding: 0.75rem 1rem; border-radius: 4px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.status { color: var(--muted); margin: 0 0 1rem; }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
+dl.meta dt { color: var(--muted); }
+dl.meta dd { margin: 0; overflow-wrap: anywhere; }
+dl.terms dt { font-weight: 600; margin-top: 0.75rem; }
+dl.terms dd { margin: 0.1rem 0 0 1rem; }
+nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0; margin: 0 0 1rem; }
+.scroll { overflow-x: auto; margin: 0.75rem 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+section.term:target, tr:target td { background: var(--mark); }
+td:first-child code, td.op code { white-space: nowrap; }
+td.def { min-width: 16rem; }
+section.term { margin-bottom: 1.5rem; }
+.note { color: var(--muted); }
+main { padding-bottom: 3rem; }
+@media (max-width: 40rem) {
+  dl.meta { grid-template-columns: 1fr; gap: 0; }
+  dl.meta dd { margin-bottom: 0.5rem; }
+}
+
+</style>
 </head>
 <body>
-  <h1>ZKP-UC</h1>
-  <p class="meta">
-    Zero-Knowledge Proof Usage-Control profile for ODRL ·
-    namespace <code>https://w3id.org/zkp-uc/v1/</code>
-  </p>
+<header>
+<h1>ZKP-UC: Zero-Knowledge Proof Usage-Control profile for ODRL</h1>
+<p class="status">ODRL profile, version 1.1.0</p>
+<dl class="meta"><dt>Identifier and namespace</dt><dd><code>https://w3id.org/zkp-uc/v1/</code></dd><dt>Version</dt><dd>1.1.0</dd><dt>Issued</dt><dd>2026-01-01</dd><dt>Modified</dt><dd>2026-12-18</dd><dt>Profile of</dt><dd><a href="https://www.w3.org/TR/odrl-model/">ODRL Information Model 2.2</a> and <a href="https://www.w3.org/TR/odrl-vocab/">ODRL Vocabulary &amp; Expression 2.2</a></dd><dt>Preferred prefix</dt><dd><code>zkp</code></dd><dt>License</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></dd></dl>
+<nav><ul>
+<li><a href="#overview">Overview</a></li><li><a href="#terms">Terms</a></li><li><a href="#policies">Writing a policy</a></li>
+<li><a href="#semantics">Semantics</a></li><li><a href="#alignment">Alignment with ODRL 2.2</a></li>
+<li><a href="#conformance">Conformance</a></li><li><a href="#examples">Examples</a></li><li><a href="#patterns">Policy patterns</a></li>
+<li><a href="#changes">Changes</a></li><li><a href="#downloads">Downloads</a></li>
+</ul></nav>
+</header>
+<main>
+<h2 id="overview">Overview</h2>
+<p>ODRL 2.2 profile that marks the constraints of a rule whose compliance must be kept covered by zero-knowledge compliance attestations recorded on a distributed ledger. It defines the action zkp:verifyProof, which a duty or an obligation uses to require the attestations, the left operand zkp:proofInterval, which bounds the time since the latest accepted attestation, and the left operand zkp:provedRule, which names the rule that a policy-level obligation covers.</p>
+<p>A policy that uses the profile declares <code>https://w3id.org/zkp-uc/v1/</code> in its <code>profile</code> property, as the ODRL Information Model requires. The constraints of the covered rule are the ODRL constraints that the agreement already states. The profile adds only the duty to keep them covered by attestations, how often an attestation is due, and, for an obligation, which rule it covers.</p>
+<div class="scroll"><table><tr><th>Term</th><th>Type</th><th>Definition</th></tr><tr><td><a href="#verifyProof"><code>zkp:verifyProof</code></a></td><td>Action</td><td>The duty to keep the constraints of a rule covered by compliance attestations.</td></tr><tr><td><a href="#proofInterval"><code>zkp:proofInterval</code></a></td><td>Left operand</td><td>The time elapsed since the latest accepted attestation for the covered rule. Right operand value MUST be an xsd:dayTimeDuration.</td></tr><tr><td><a href="#provedRule"><code>zkp:provedRule</code></a></td><td>Left operand</td><td>Used within a refinement of zkp:verifyProof to identify the target rule, by its uid, whose constraints the attestations must cover.</td></tr></table></div>
 
-  <p>
-    ZKP-UC is an <a href="https://www.w3.org/TR/odrl-model/">ODRL</a>
-    profile that introduces the vocabulary required to declare, inside
-    an ODRL policy, that compliance with a permission, prohibition, or
-    obligation must be proved cryptographically through zero-knowledge
-    proofs and verified on a distributed ledger.
-  </p>
+<h2 id="terms">Terms</h2>
+<section class="term" id="verifyProof"><h3><code>zkp:verifyProof</code></h3><div class="scroll"><table><tr><th>IRI</th><td><code>https://w3id.org/zkp-uc/v1/verifyProof</code></td></tr><tr><th>Type</th><td>Action (<a href="https://www.w3.org/TR/odrl-vocab/#term-Action"><code>odrl:Action</code></a>)</td></tr><tr><th>Definition</th><td>The duty to keep the constraints of a rule covered by compliance attestations.</td></tr><tr><th>Note</th><td>When attached to a permission, it covers the constraints of that permission and acts as a pre-condition that must be fulfilled whenever the permission is exercised. When declared as a policy-level obligation, it covers the rule referenced by its zkp:provedRule refinement. In both cases, the duty binds its assignee. The duty remains fulfilled as long as valid attestations are submitted within the agreed zkp:proofInterval, and lapses once the latest attestation expires.</td></tr><tr><th>Included in</th><td><a href="https://www.w3.org/TR/odrl-vocab/#term-use"><code>odrl:use</code></a></td></tr></table></div></section><section class="term" id="proofInterval"><h3><code>zkp:proofInterval</code></h3><div class="scroll"><table><tr><th>IRI</th><td><code>https://w3id.org/zkp-uc/v1/proofInterval</code></td></tr><tr><th>Type</th><td>Left operand (<a href="https://www.w3.org/TR/odrl-vocab/#term-LeftOperand"><code>odrl:LeftOperand</code></a>)</td></tr><tr><th>Definition</th><td>The time elapsed since the latest accepted attestation for the covered rule. Right operand value MUST be an xsd:dayTimeDuration.</td></tr><tr><th>Note</th><td>Used in a constraint of a zkp:verifyProof duty or obligation. The lteq operator SHOULD be used. When the constraint is omitted, an attestation is required after every transfer. Example: zkp:proofInterval lteq PT24H requires an accepted attestation at most every 24 hours.</td></tr><tr><th>See also</th><td><a href="https://www.w3.org/TR/odrl-vocab/#term-timeInterval"><code>odrl:timeInterval</code></a></td></tr></table></div></section><section class="term" id="provedRule"><h3><code>zkp:provedRule</code></h3><div class="scroll"><table><tr><th>IRI</th><td><code>https://w3id.org/zkp-uc/v1/provedRule</code></td></tr><tr><th>Type</th><td>Left operand (<a href="https://www.w3.org/TR/odrl-vocab/#term-LeftOperand"><code>odrl:LeftOperand</code></a>)</td></tr><tr><th>Definition</th><td>Used within a refinement of zkp:verifyProof to identify the target rule, by its uid, whose constraints the attestations must cover.</td></tr><tr><th>Note</th><td>Only the eq operator SHOULD be used. The right operand is the IRI of the uid of another Rule of the same Policy. A zkp:verifyProof obligation MUST carry exactly one zkp:provedRule refinement, whereas a zkp:verifyProof duty covers the permission it is attached to and carries none.</td></tr></table></div></section>
 
-  <h2>Terms</h2>
-  <table>
-    <thead>
-      <tr><th>Term</th><th>Type</th><th>Definition</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="term">zkp:verifyProof</td>
-        <td><code>odrl:Action</code></td>
-        <td>
-          Duty action signalling that the assignee (or, for
-          self-obligations, the assigner) must generate a
-          zero-knowledge proof of compliance with every constraint of
-          the rule to which this duty is attached, and submit it for
-          on-chain verification. The duty applies to the rule as a
-          whole: a single <code>zkp:verifyProof</code> duty triggers
-          proof generation for every verifiable constraint under the
-          same permission, prohibition, or obligation.
-        </td>
-      </tr>
-      <tr>
-        <td class="term">zkp:proofInterval</td>
-        <td><code>odrl:LeftOperand</code></td>
-        <td>
-          Maximum interval between successive compliance proofs, used
-          as a constraint on the <code>zkp:verifyProof</code> duty to
-          declare the agreed proof cadence (ISO 8601 duration, e.g.
-          <code>PT24H</code>, <code>PT30M</code>). When omitted, proof
-          generation is triggered per data-plane event.
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <h2>Example</h2>
-  <pre>{
-  "@context": [
-    "http://www.w3.org/ns/odrl.jsonld",
-    { "zkp": "https://w3id.org/zkp-uc/v1/" }
+<h2 id="policies">Writing a policy</h2>
+<p>A <code>zkp:verifyProof</code> duty is written in one of two places.</p>
+<ul>
+<li><strong>Duty of a permission.</strong> The duty covers the constraints of the permission it is attached to. Its assignee, by default the assignee of the permission, keeps them covered.</li>
+<li><strong>Policy-level obligation.</strong> An obligation cannot carry a duty in ODRL, because <code>odrl:duty</code> relates a Duty to a Permission only. A rule such as an obligation of the provider is therefore covered by a second obligation whose action is <code>zkp:verifyProof</code>, refined by <code>zkp:provedRule</code> with the <code>uid</code> of the covered rule. In ODRL JSON-LD, a refined action is written with <code>rdf:value</code>.</li>
+</ul>
+<pre><code>{
+  &quot;action&quot;: [
+    {
+      &quot;rdf:value&quot;: {
+        &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+      },
+      &quot;refinement&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;zkp:provedRule&quot;,
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@id&quot;: &quot;urn:agreement:a3:freshness&quot;
+          }
+        }
+      ]
+    }
   ],
-  "@type": "Agreement",
-  "@id": "urn:agreement:example:demo",
-  "profile": "https://w3id.org/zkp-uc/v1/",
-  "permission": [{
-    "action": "use",
-    "constraint": [{
-      "leftOperand": "count",
-      "operator": "lteq",
-      "rightOperand": { "@value": "500", "@type": "xsd:integer" }
-    }],
-    "duty": [{
-      "action": { "@id": "zkp:verifyProof" },
-      "constraint": [{
-        "leftOperand": "zkp:proofInterval",
-        "operator": "lteq",
-        "rightOperand": "PT24H"
-      }]
-    }]
+  &quot;constraint&quot;: [
+    {
+      &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+      &quot;operator&quot;: &quot;lteq&quot;,
+      &quot;rightOperand&quot;: {
+        &quot;@value&quot;: &quot;PT30M&quot;,
+        &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+      }
+    }
+  ]
+}</code></pre>
+<p>A <code>zkp:proofInterval</code> constraint on the duty or obligation sets how often an attestation is due. Without it, an attestation is due after every transfer.</p>
+
+<h2 id="semantics">Semantics</h2>
+<p>Following the ODRL Information Model, a Duty is fulfilled if all its constraints are satisfied and its action, with all refinements satisfied, has been exercised. The action <code>zkp:verifyProof</code> is exercised by submitting a compliance attestation for the covered rule that the ledger accepts, and the constraint <code>zkp:proofInterval lteq D</code> is satisfied while the time elapsed since the latest accepted attestation does not exceed <code>D</code>. A <code>zkp:verifyProof</code> duty therefore remains satisfied as long as valid attestations are submitted within the agreed interval, and lapses once the latest attestation expires. When attached to a permission, it acts as a standard ODRL pre-condition, so the duty must be satisfied whenever the permission is exercised. In both forms, the duty binds its assignee.</p>
+
+<h2 id="alignment">Alignment with ODRL 2.2</h2>
+<ul>
+<li><code>zkp:verifyProof</code> is an instance of <code>odrl:Action</code> and <code>skos:Concept</code>, and is included in <code>odrl:use</code>, as the Information Model requires every new action to reach <code>odrl:use</code> or <code>odrl:transfer</code> through <code>odrl:includedIn</code>. The duty actions of the ODRL vocabulary, such as <code>odrl:compensate</code> and <code>odrl:inform</code>, are included in <code>odrl:use</code> in the same way.</li>
+<li><code>zkp:proofInterval</code> and <code>zkp:provedRule</code> are instances of <code>odrl:LeftOperand</code> and <code>skos:Concept</code>.</li>
+<li><code>zkp:proofInterval</code> differs from <code>odrl:timeInterval</code>, which states a recurring period of the action with the <code>eq</code> operator. <code>zkp:proofInterval</code> bounds the time since the latest accepted attestation, so a late attestation lapses the duty, and an early one restarts the interval.</li>
+<li><code>zkp:provedRule</code> refers to a rule by its <code>uid</code>, which ODRL allows on every Rule so that other rules can reference it.</li>
+<li>The examples conform to the SHACL shapes of the ODRL Information Model published in <a href="https://github.com/w3c/poe">w3c/poe</a>.</li>
+</ul>
+
+<h2 id="conformance">Conformance</h2>
+<p>A policy conforms to the profile if it conforms to the ODRL Information Model and to the <a href="shapes.ttl">SHACL shapes</a> of the profile, which check the following.</p>
+<ul><li>A policy that uses a term of the zkp-uc profile must declare https://w3id.org/zkp-uc/v1/ in its profile property.</li><li>A rule must be covered by at most one zkp:verifyProof duty or obligation.</li><li>A zkp:verifyProof duty covers the permission it is attached to and carries no zkp:provedRule refinement.</li><li>A zkp:verifyProof obligation must carry exactly one zkp:provedRule refinement.</li><li>The right operand of zkp:proofInterval must be an xsd:dayTimeDuration literal.</li><li>The zkp:provedRule of a zkp:verifyProof obligation must name, by its uid, another rule of the same policy that is not itself a zkp:verifyProof rule.</li><li>zkp:proofInterval constrains a zkp:verifyProof duty or obligation, and nothing else.</li><li>zkp:proofInterval takes the operator lteq, lt or eq.</li><li>zkp:provedRule appears only in a refinement of zkp:verifyProof, with the operator eq and an IRI as right operand.</li><li>zkp:verifyProof is the action of a duty of a permission or of a policy-level obligation, not of a permission or a prohibition.</li></ul>
+
+<h2 id="examples">Examples</h2>
+<p>The three agreements of the industrial use case. Agreement 3 combines a permission duty with a 24-hour interval and an obligation of the provider that a second obligation covers every 30 minutes through <code>zkp:provedRule</code>. Agreement 2 omits the interval, so an attestation is due after every transfer. The party identifiers are placeholders.</p>
+<h3 id="example-agr1">agr1</h3><p><a href="examples/agr1.jsonld">examples/agr1.jsonld</a></p><pre><code>{
+  &quot;@context&quot;: [&quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {&quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+     &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+     &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;}],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:a1&quot;,
+  &quot;profile&quot;: [&quot;https://w3id.org/zkp-uc/v1/&quot;,
+              &quot;https://w3id.org/dataspaces-policies/&quot;],
+  &quot;permission&quot;: [{
+    &quot;assigner&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;assignee&quot;: &quot;did:iota:1f4b90a7&quot;,
+    &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+    &quot;action&quot;: &quot;use&quot;,
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;count&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;500&quot;,
+       &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;}},
+      {&quot;leftOperand&quot;: &quot;count&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;20&quot;,
+       &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;},
+       &quot;unit&quot;: {&quot;@id&quot;: &quot;http://qudt.org/vocab/unit/PER-DAY&quot;}}],
+    &quot;duty&quot;: [{
+      &quot;action&quot;: {&quot;@id&quot;: &quot;zkp:verifyProof&quot;},
+      &quot;constraint&quot;: [
+        {&quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+         &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;PT24H&quot;,
+         &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;}}]}]
+  }],
+  &quot;obligation&quot;: [{
+    &quot;uid&quot;: &quot;urn:agreement:a1:freshness&quot;,
+    &quot;assigner&quot;: &quot;did:iota:1f4b90a7&quot;,
+    &quot;assignee&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+    &quot;action&quot;: {&quot;@id&quot;: &quot;ds:update&quot;},
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;timeInterval&quot;, &quot;operator&quot;: &quot;eq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;PT30M&quot;,
+       &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;}}]
+  }, {
+    &quot;assigner&quot;: &quot;did:iota:1f4b90a7&quot;,
+    &quot;assignee&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+    &quot;action&quot;: [{
+      &quot;rdf:value&quot;: {&quot;@id&quot;: &quot;zkp:verifyProof&quot;},
+      &quot;refinement&quot;: [
+        {&quot;leftOperand&quot;: &quot;zkp:provedRule&quot;, &quot;operator&quot;: &quot;eq&quot;,
+         &quot;rightOperand&quot;: {
+         &quot;@id&quot;: &quot;urn:agreement:a1:freshness&quot;}}]}],
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;PT30M&quot;,
+       &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;}}]
   }]
-}</pre>
+}</code></pre><h3 id="example-agr2">agr2</h3><p><a href="examples/agr2.jsonld">examples/agr2.jsonld</a></p><pre><code>{
+  &quot;@context&quot;: [&quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {&quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+     &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;}],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:a2&quot;,
+  &quot;profile&quot;: [&quot;https://w3id.org/zkp-uc/v1/&quot;],
+  &quot;permission&quot;: [{
+    &quot;assigner&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;assignee&quot;: &quot;did:iota:c41d07e2&quot;,
+    &quot;target&quot;: &quot;urn:asset:quality:inspection&quot;,
+    &quot;action&quot;: &quot;use&quot;,
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;dateTime&quot;, &quot;operator&quot;: &quot;gteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;2026-10-01T00:00:00Z&quot;,
+       &quot;@type&quot;: &quot;xsd:dateTime&quot;}},
+      {&quot;leftOperand&quot;: &quot;dateTime&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;2026-12-31T23:59:59Z&quot;,
+       &quot;@type&quot;: &quot;xsd:dateTime&quot;}}],
+    &quot;duty&quot;: [{
+      &quot;action&quot;: {&quot;@id&quot;: &quot;zkp:verifyProof&quot;}}]
+  }]
+}</code></pre><h3 id="example-agr3">agr3</h3><p><a href="examples/agr3.jsonld">examples/agr3.jsonld</a></p><pre><code>{
+  &quot;@context&quot;: [&quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {&quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+     &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+     &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;}],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:a3&quot;,
+  &quot;profile&quot;: [&quot;https://w3id.org/zkp-uc/v1/&quot;,
+              &quot;https://w3id.org/dataspaces-policies/&quot;],
+  &quot;permission&quot;: [{
+    &quot;assigner&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;assignee&quot;: &quot;did:iota:c41d07e2&quot;,
+    &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+    &quot;action&quot;: &quot;use&quot;,
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;count&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;10000&quot;,
+       &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;}},
+      {&quot;leftOperand&quot;: &quot;count&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;100&quot;,
+       &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;},
+       &quot;unit&quot;: {&quot;@id&quot;: &quot;http://qudt.org/vocab/unit/PER-DAY&quot;}},
+      {&quot;leftOperand&quot;: &quot;spatial&quot;, &quot;operator&quot;: &quot;isPartOf&quot;,
+       &quot;rightOperand&quot;: {
+       &quot;@id&quot;: &quot;http://www.wikidata.org/entity/Q458&quot;}}],
+    &quot;duty&quot;: [{
+      &quot;action&quot;: {&quot;@id&quot;: &quot;zkp:verifyProof&quot;},
+      &quot;constraint&quot;: [
+        {&quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+         &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;PT24H&quot;,
+         &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;}}]}]
+  }],
+  &quot;obligation&quot;: [{
+    &quot;uid&quot;: &quot;urn:agreement:a3:freshness&quot;,
+    &quot;assigner&quot;: &quot;did:iota:c41d07e2&quot;,
+    &quot;assignee&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+    &quot;action&quot;: {&quot;@id&quot;: &quot;ds:update&quot;},
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;timeInterval&quot;, &quot;operator&quot;: &quot;eq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;PT30M&quot;,
+       &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;}}]
+  }, {
+    &quot;assigner&quot;: &quot;did:iota:c41d07e2&quot;,
+    &quot;assignee&quot;: &quot;did:iota:8709ebe6&quot;,
+    &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+    &quot;action&quot;: [{
+      &quot;rdf:value&quot;: {&quot;@id&quot;: &quot;zkp:verifyProof&quot;},
+      &quot;refinement&quot;: [
+        {&quot;leftOperand&quot;: &quot;zkp:provedRule&quot;, &quot;operator&quot;: &quot;eq&quot;,
+         &quot;rightOperand&quot;: {
+         &quot;@id&quot;: &quot;urn:agreement:a3:freshness&quot;}}]}],
+    &quot;constraint&quot;: [
+      {&quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;, &quot;operator&quot;: &quot;lteq&quot;,
+       &quot;rightOperand&quot;: {&quot;@value&quot;: &quot;PT30M&quot;,
+       &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;}}]
+  }]
+}</code></pre>
 
-  <h2>Serialisations</h2>
-  <ul>
-    <li><a href="profile.ttl">profile.ttl</a> — RDF/Turtle definition of the profile.</li>
-    <li><a href="context.jsonld">context.jsonld</a> — JSON-LD <code>@context</code> shortcut for use inside ODRL policy documents.</li>
-  </ul>
+<h2 id="patterns">Policy patterns</h2>
+<p>One complete agreement for every policy pattern that the circuits enforce, each with the constraint of the pattern under a <code>zkp:verifyProof</code> duty with a 24-hour interval, except data freshness, which a <code>zkp:verifyProof</code> obligation covers every 30 minutes. Category 1 patterns are measured by the proving party, and category 2 patterns are certified by a trusted attester. Refined actions use the <code>rdf:value</code> form of the ODRL Information Model, and units, areas and currencies are IRIs.</p>
+<div class="scroll"><table><tr><th>Pattern</th><th>Category</th><th>ODRL constraint</th><th>Agreement</th></tr><tr id="pattern-access-count"><td>Access count</td><td>Cat. 1</td><td><code>(count, lteq, a_max)</code></td><td><a href="examples/patterns/access-count.jsonld">access-count.jsonld</a></td></tr><tr id="pattern-rate-limit"><td>Rate limit</td><td>Cat. 1</td><td><code>(count, lteq, b_max) with a rate unit</code></td><td><a href="examples/patterns/rate-limit.jsonld">rate-limit.jsonld</a></td></tr><tr id="pattern-time-restriction"><td>Time restriction</td><td>Cat. 1</td><td><code>(dateTime, gteq, t_min) and (dateTime, lteq, t_max)</code></td><td><a href="examples/patterns/time-restriction.jsonld">time-restriction.jsonld</a></td></tr><tr id="pattern-data-amount"><td>Amount of data</td><td>Cat. 1</td><td><code>(count, lteq, v_max) on use refined by (unitOfCount, eq, MiB)</code></td><td><a href="examples/patterns/data-amount.jsonld">data-amount.jsonld</a></td></tr><tr id="pattern-concurrent-connections"><td>Concurrent connections</td><td>Cat. 1</td><td><code>(count, lteq, s_max) on use refined by (unitOfCount, eq, concurrent connections)</code></td><td><a href="examples/patterns/concurrent-connections.jsonld">concurrent-connections.jsonld</a></td></tr><tr id="pattern-bandwidth"><td>Bandwidth</td><td>Cat. 1</td><td><code>(ds:bandwidth, lteq, bw_max) in megabits per second</code></td><td><a href="examples/patterns/bandwidth.jsonld">bandwidth.jsonld</a></td></tr><tr id="pattern-processing-power"><td>Processing power</td><td>Cat. 1</td><td><code>(meteredTime, lteq, p_max)</code></td><td><a href="examples/patterns/processing-power.jsonld">processing-power.jsonld</a></td></tr><tr id="pattern-data-freshness"><td>Data freshness</td><td>Cat. 1</td><td><code>obligation ds:update with (timeInterval, eq, Δt_max), covered through zkp:provedRule</code></td><td><a href="examples/patterns/data-freshness.jsonld">data-freshness.jsonld</a></td></tr><tr id="pattern-combined"><td>Access count and rate limit</td><td>Cat. 1</td><td><code>both constraints in one permission</code></td><td><a href="examples/patterns/combined.jsonld">combined.jsonld</a></td></tr><tr id="pattern-location-restriction"><td>Location restriction</td><td>Cat. 2</td><td><code>(spatial, isPartOf, area IRI)</code></td><td><a href="examples/patterns/location-restriction.jsonld">location-restriction.jsonld</a></td></tr><tr id="pattern-payment-obligation"><td>Payment obligation</td><td>Cat. 2</td><td><code>compensate duty refined by (payAmount, eq, pa_due) with its currency in unit</code></td><td><a href="examples/patterns/payment-obligation.jsonld">payment-obligation.jsonld</a></td></tr></table></div>
+<details><summary>Access count</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:access-count&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;count&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;500&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Rate limit</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:rate-limit&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;count&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;20&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          },
+          &quot;unit&quot;: {
+            &quot;@id&quot;: &quot;http://qudt.org/vocab/unit/PER-DAY&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Time restriction</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:time-restriction&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;dateTime&quot;,
+          &quot;operator&quot;: &quot;gteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;2026-04-01T00:00:00Z&quot;,
+            &quot;@type&quot;: &quot;xsd:dateTime&quot;
+          }
+        },
+        {
+          &quot;leftOperand&quot;: &quot;dateTime&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;2026-06-30T23:59:59Z&quot;,
+            &quot;@type&quot;: &quot;xsd:dateTime&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Amount of data</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:data-amount&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: [
+        {
+          &quot;rdf:value&quot;: {
+            &quot;@id&quot;: &quot;odrl:use&quot;
+          },
+          &quot;refinement&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;unitOfCount&quot;,
+              &quot;operator&quot;: &quot;eq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;MiB&quot;,
+                &quot;@type&quot;: &quot;xsd:string&quot;
+              }
+            }
+          ]
+        }
+      ],
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;count&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;1024&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Concurrent connections</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:concurrent-connections&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: [
+        {
+          &quot;rdf:value&quot;: {
+            &quot;@id&quot;: &quot;odrl:use&quot;
+          },
+          &quot;refinement&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;unitOfCount&quot;,
+              &quot;operator&quot;: &quot;eq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;concurrent connections&quot;,
+                &quot;@type&quot;: &quot;xsd:string&quot;
+              }
+            }
+          ]
+        }
+      ],
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;count&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;8&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Bandwidth</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:bandwidth&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;,
+    &quot;https://w3id.org/dataspaces-policies/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;ds:bandwidth&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;20&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Processing power</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:processing-power&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;meteredTime&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;PT1000S&quot;,
+            &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Data freshness</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:data-freshness&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;,
+    &quot;https://w3id.org/dataspaces-policies/&quot;
+  ],
+  &quot;obligation&quot;: [
+    {
+      &quot;uid&quot;: &quot;urn:agreement:example:data-freshness:update&quot;,
+      &quot;assigner&quot;: &quot;did:example:consumer&quot;,
+      &quot;assignee&quot;: &quot;did:example:provider&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: {
+        &quot;@id&quot;: &quot;ds:update&quot;
+      },
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;timeInterval&quot;,
+          &quot;operator&quot;: &quot;eq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;PT30M&quot;,
+            &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+          }
+        }
+      ]
+    },
+    {
+      &quot;assigner&quot;: &quot;did:example:consumer&quot;,
+      &quot;assignee&quot;: &quot;did:example:provider&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: [
+        {
+          &quot;rdf:value&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;refinement&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:provedRule&quot;,
+              &quot;operator&quot;: &quot;eq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@id&quot;: &quot;urn:agreement:example:data-freshness:update&quot;
+              }
+            }
+          ]
+        }
+      ],
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;PT30M&quot;,
+            &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+          }
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Access count and rate limit</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:combined&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;count&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;10000&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          }
+        },
+        {
+          &quot;leftOperand&quot;: &quot;count&quot;,
+          &quot;operator&quot;: &quot;lteq&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@value&quot;: &quot;100&quot;,
+            &quot;@type&quot;: &quot;xsd:nonNegativeInteger&quot;
+          },
+          &quot;unit&quot;: {
+            &quot;@id&quot;: &quot;http://qudt.org/vocab/unit/PER-DAY&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Location restriction</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:location-restriction&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;constraint&quot;: [
+        {
+          &quot;leftOperand&quot;: &quot;spatial&quot;,
+          &quot;operator&quot;: &quot;isPartOf&quot;,
+          &quot;rightOperand&quot;: {
+            &quot;@id&quot;: &quot;http://www.wikidata.org/entity/Q458&quot;
+          }
+        }
+      ],
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details><details><summary>Payment obligation</summary><pre><code>{
+  &quot;@context&quot;: [
+    &quot;http://www.w3.org/ns/odrl.jsonld&quot;,
+    {
+      &quot;zkp&quot;: &quot;https://w3id.org/zkp-uc/v1/&quot;,
+      &quot;ds&quot;: &quot;https://w3id.org/dataspaces-policies/&quot;,
+      &quot;xsd&quot;: &quot;http://www.w3.org/2001/XMLSchema#&quot;
+    }
+  ],
+  &quot;@type&quot;: &quot;Agreement&quot;,
+  &quot;uid&quot;: &quot;urn:agreement:example:payment-obligation&quot;,
+  &quot;profile&quot;: [
+    &quot;https://w3id.org/zkp-uc/v1/&quot;
+  ],
+  &quot;permission&quot;: [
+    {
+      &quot;assigner&quot;: &quot;did:example:provider&quot;,
+      &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+      &quot;target&quot;: &quot;urn:asset:telemetry:vibration&quot;,
+      &quot;action&quot;: &quot;use&quot;,
+      &quot;duty&quot;: [
+        {
+          &quot;action&quot;: {
+            &quot;@id&quot;: &quot;zkp:verifyProof&quot;
+          },
+          &quot;constraint&quot;: [
+            {
+              &quot;leftOperand&quot;: &quot;zkp:proofInterval&quot;,
+              &quot;operator&quot;: &quot;lteq&quot;,
+              &quot;rightOperand&quot;: {
+                &quot;@value&quot;: &quot;PT24H&quot;,
+                &quot;@type&quot;: &quot;xsd:dayTimeDuration&quot;
+              }
+            }
+          ]
+        },
+        {
+          &quot;assignee&quot;: &quot;did:example:consumer&quot;,
+          &quot;action&quot;: [
+            {
+              &quot;rdf:value&quot;: {
+                &quot;@id&quot;: &quot;odrl:compensate&quot;
+              },
+              &quot;refinement&quot;: [
+                {
+                  &quot;leftOperand&quot;: &quot;payAmount&quot;,
+                  &quot;operator&quot;: &quot;eq&quot;,
+                  &quot;rightOperand&quot;: {
+                    &quot;@value&quot;: &quot;2500.00&quot;,
+                    &quot;@type&quot;: &quot;xsd:decimal&quot;
+                  },
+                  &quot;unit&quot;: {
+                    &quot;@id&quot;: &quot;http://publications.europa.eu/resource/authority/currency/EUR&quot;
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre></details>
 
-  <h2>Conformance</h2>
-  <p>
-    An ODRL policy conforms to this profile when its <code>profile</code>
-    property includes <code>https://w3id.org/zkp-uc/v1/</code> and its
-    use of <code>zkp:verifyProof</code> and <code>zkp:proofInterval</code>
-    is consistent with the term definitions above.
-  </p>
+<h2 id="changes">Changes</h2>
+<p>Version 1.1.0 adds <code>zkp:provedRule</code>, restricts <code>zkp:verifyProof</code> to a duty of a permission or a policy-level obligation, defines <code>zkp:proofInterval</code> as the time elapsed since the latest accepted attestation, declares <code>zkp:verifyProof</code> as included in <code>odrl:use</code>, and adds the SHACL shapes and one example agreement for every policy pattern. Policies that used <code>zkp:verifyProof</code> as a duty of a permission are unchanged.</p>
 
-  <footer>
-    Persistent identifier maintained through the
-    <a href="https://github.com/perma-id/w3id.org">W3C Permanent Identifier Community Group</a>.
-  </footer>
+<h2 id="downloads">Downloads</h2>
+<div class="scroll"><table><tr><th>File</th><th>Content</th></tr><tr><td><a href="profile.ttl"><code>profile.ttl</code></a></td><td>Vocabulary, Turtle</td></tr><tr><td><a href="profile.jsonld"><code>profile.jsonld</code></a></td><td>Vocabulary, JSON-LD</td></tr><tr><td><a href="profile.rdf"><code>profile.rdf</code></a></td><td>Vocabulary, RDF/XML</td></tr><tr><td><a href="context.jsonld"><code>context.jsonld</code></a></td><td>JSON-LD context</td></tr><tr><td><a href="shapes.ttl"><code>shapes.ttl</code></a></td><td>SHACL shapes</td></tr><tr><td><a href="prof.ttl"><code>prof.ttl</code></a></td><td>Profile description, W3C PROF</td></tr></table></div>
+<p>The identifier <code>https://w3id.org/zkp-uc/v1/</code> resolves by content negotiation to this page, to <code>profile.ttl</code> for <code>text/turtle</code>, and to <code>context.jsonld</code> for <code>application/ld+json</code>, so that the namespace can be used as a JSON-LD context. Each term IRI resolves to its section of this page.</p>
+</main>
 </body>
 </html>

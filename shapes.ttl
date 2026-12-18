@@ -1,0 +1,180 @@
+@prefix zkp: <https://w3id.org/zkp-uc/v1/> .
+@prefix zkpsh: <https://w3id.org/zkp-uc/v1/shapes#> .
+@prefix odrl: <http://www.w3.org/ns/odrl/2/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+zkpsh:
+    sh:declare
+        [ sh:prefix "zkp" ; sh:namespace "https://w3id.org/zkp-uc/v1/"^^xsd:anyURI ],
+        [ sh:prefix "odrl" ; sh:namespace "http://www.w3.org/ns/odrl/2/"^^xsd:anyURI ],
+        [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ],
+        [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+zkpsh:PolicyShape
+    a sh:NodeShape ;
+    rdfs:label "Policy that uses the profile"@en ;
+    sh:targetSubjectsOf odrl:permission, odrl:obligation, odrl:prohibition ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "A policy that uses a term of the zkp-uc profile must declare https://w3id.org/zkp-uc/v1/ in its profile property" ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this odrl:profile zkp: }
+                $this (odrl:permission|odrl:obligation|odrl:prohibition)/(odrl:duty|odrl:constraint|odrl:action|odrl:action/odrl:refinement|odrl:action/rdf:value)* ?n .
+                { ?n odrl:leftOperand ?t } UNION { ?n odrl:action ?t } UNION { ?n rdf:value ?t }
+                FILTER (?t IN (zkp:verifyProof, zkp:proofInterval, zkp:provedRule))
+            }
+        """ ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "A rule must be covered by at most one zkp:verifyProof duty or obligation" ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+                $this (odrl:permission|odrl:obligation|odrl:prohibition) ?value .
+                {
+                    ?value odrl:duty ?g1 .
+                    { ?g1 odrl:action zkp:verifyProof } UNION { ?g1 odrl:action/rdf:value zkp:verifyProof }
+                } UNION {
+                    ?g1 odrl:action/rdf:value zkp:verifyProof ; odrl:action/odrl:refinement ?r1 .
+                    ?r1 odrl:leftOperand zkp:provedRule ; odrl:rightOperand ?value .
+                }
+                {
+                    ?value odrl:duty ?g2 .
+                    { ?g2 odrl:action zkp:verifyProof } UNION { ?g2 odrl:action/rdf:value zkp:verifyProof }
+                } UNION {
+                    ?g2 odrl:action/rdf:value zkp:verifyProof ; odrl:action/odrl:refinement ?r2 .
+                    ?r2 odrl:leftOperand zkp:provedRule ; odrl:rightOperand ?value .
+                }
+                FILTER (?g1 != ?g2)
+            }
+        """ ] .
+
+zkpsh:VerifyProofObligationShape
+    a sh:NodeShape ;
+    rdfs:label "zkp:verifyProof obligation"@en ;
+    sh:targetObjectsOf odrl:obligation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "A zkp:verifyProof obligation must carry exactly one zkp:provedRule refinement" ;
+        sh:select """
+            SELECT $this WHERE {
+                { $this odrl:action zkp:verifyProof } UNION { $this odrl:action/rdf:value zkp:verifyProof }
+                FILTER (
+                    NOT EXISTS { $this odrl:action/odrl:refinement/odrl:leftOperand zkp:provedRule }
+                    || EXISTS {
+                        $this odrl:action/odrl:refinement ?r1, ?r2 .
+                        ?r1 odrl:leftOperand zkp:provedRule .
+                        ?r2 odrl:leftOperand zkp:provedRule .
+                        FILTER (?r1 != ?r2)
+                    }
+                )
+            }
+        """ ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "The zkp:provedRule of a zkp:verifyProof obligation must name, by its uid, another rule of the same policy that is not itself a zkp:verifyProof rule" ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this odrl:action/rdf:value zkp:verifyProof .
+                $this odrl:action/odrl:refinement ?r .
+                ?r odrl:leftOperand zkp:provedRule ; odrl:rightOperand ?value .
+                ?policy odrl:obligation $this .
+                FILTER (
+                    ?value = $this
+                    || NOT EXISTS { ?policy (odrl:permission|odrl:obligation|odrl:prohibition) ?value }
+                    || EXISTS { ?value odrl:action zkp:verifyProof }
+                    || EXISTS { ?value odrl:action/rdf:value zkp:verifyProof }
+                )
+            }
+        """ ] .
+
+zkpsh:VerifyProofDutyShape
+    a sh:NodeShape ;
+    rdfs:label "zkp:verifyProof duty"@en ;
+    sh:targetObjectsOf odrl:duty ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "A zkp:verifyProof duty covers the permission it is attached to and carries no zkp:provedRule refinement" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this odrl:action/rdf:value zkp:verifyProof .
+                $this odrl:action/odrl:refinement/odrl:leftOperand zkp:provedRule .
+            }
+        """ ] .
+
+zkpsh:VerifyProofPlacementShape
+    a sh:NodeShape ;
+    rdfs:label "Placement of zkp:verifyProof"@en ;
+    sh:targetObjectsOf odrl:permission, odrl:prohibition ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "zkp:verifyProof is the action of a duty of a permission or of a policy-level obligation, not of a permission or a prohibition" ;
+        sh:select """
+            SELECT $this WHERE {
+                { $this odrl:action zkp:verifyProof } UNION { $this odrl:action/rdf:value zkp:verifyProof }
+            }
+        """ ] .
+
+zkpsh:LeftOperandShape
+    a sh:NodeShape ;
+    rdfs:label "Constraints over the left operands of the profile"@en ;
+    sh:targetSubjectsOf odrl:leftOperand ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "The right operand of zkp:proofInterval must be an xsd:dayTimeDuration literal" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this odrl:leftOperand zkp:proofInterval .
+                FILTER NOT EXISTS {
+                    $this odrl:rightOperand ?v .
+                    FILTER (isLiteral(?v) && datatype(?v) IN (xsd:dayTimeDuration, xsd:duration))
+                }
+            }
+        """ ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "zkp:proofInterval takes the operator lteq, lt or eq" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this odrl:leftOperand zkp:proofInterval ; odrl:operator ?op .
+                FILTER (?op NOT IN (odrl:lteq, odrl:lt, odrl:eq))
+            }
+        """ ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "zkp:proofInterval constrains a zkp:verifyProof duty or obligation, and nothing else" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this odrl:leftOperand zkp:proofInterval .
+                FILTER NOT EXISTS {
+                    ?rule odrl:constraint $this .
+                    { ?rule odrl:action zkp:verifyProof } UNION { ?rule odrl:action/rdf:value zkp:verifyProof }
+                }
+            }
+        """ ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes zkpsh: ;
+        sh:message "zkp:provedRule appears only in a refinement of zkp:verifyProof, with the operator eq and an IRI as right operand" ;
+        sh:select """
+            SELECT $this WHERE {
+                $this odrl:leftOperand zkp:provedRule .
+                FILTER (
+                    NOT EXISTS { ?action odrl:refinement $this ; rdf:value zkp:verifyProof }
+                    || NOT EXISTS { $this odrl:operator odrl:eq }
+                    || NOT EXISTS { $this odrl:rightOperand ?v . FILTER isIRI(?v) }
+                )
+            }
+        """ ] .

@@ -1,0 +1,4 @@
+rdflib==7.6.0
+pyshacl==0.40.2
+PyLD==3.3.0
+pytest==9.1.1

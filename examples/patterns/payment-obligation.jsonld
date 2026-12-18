@@ -1,0 +1,63 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    {
+      "zkp": "https://w3id.org/zkp-uc/v1/",
+      "ds": "https://w3id.org/dataspaces-policies/",
+      "xsd": "http://www.w3.org/2001/XMLSchema#"
+    }
+  ],
+  "@type": "Agreement",
+  "uid": "urn:agreement:example:payment-obligation",
+  "profile": [
+    "https://w3id.org/zkp-uc/v1/"
+  ],
+  "permission": [
+    {
+      "assigner": "did:example:provider",
+      "assignee": "did:example:consumer",
+      "target": "urn:asset:telemetry:vibration",
+      "action": "use",
+      "duty": [
+        {
+          "action": {
+            "@id": "zkp:verifyProof"
+          },
+          "constraint": [
+            {
+              "leftOperand": "zkp:proofInterval",
+              "operator": "lteq",
+              "rightOperand": {
+                "@value": "PT24H",
+                "@type": "xsd:dayTimeDuration"
+              }
+            }
+          ]
+        },
+        {
+          "assignee": "did:example:consumer",
+          "action": [
+            {
+              "rdf:value": {
+                "@id": "odrl:compensate"
+              },
+              "refinement": [
+                {
+                  "leftOperand": "payAmount",
+                  "operator": "eq",
+                  "rightOperand": {
+                    "@value": "2500.00",
+                    "@type": "xsd:decimal"
+                  },
+                  "unit": {
+                    "@id": "http://publications.europa.eu/resource/authority/currency/EUR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

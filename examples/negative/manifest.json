@@ -1,0 +1,46 @@
+[
+  {
+    "file": "n01-obligation-without-proved-rule.jsonld",
+    "message": "exactly one zkp:provedRule"
+  },
+  {
+    "file": "n02-proved-rule-names-no-rule.jsonld",
+    "message": "must name, by its uid, another rule"
+  },
+  {
+    "file": "n03-proof-interval-not-a-duration.jsonld",
+    "message": "must be an xsd:dayTimeDuration"
+  },
+  {
+    "file": "n04-proof-interval-lower-bound.jsonld",
+    "message": "takes the operator lteq, lt or eq"
+  },
+  {
+    "file": "n05-proved-rule-on-a-duty.jsonld",
+    "message": "carries no zkp:provedRule refinement"
+  },
+  {
+    "file": "n06-rule-covered-twice.jsonld",
+    "message": "covered by at most one"
+  },
+  {
+    "file": "n07-profile-not-declared.jsonld",
+    "message": "must declare https://w3id.org/zkp-uc/v1/"
+  },
+  {
+    "file": "n08-proof-interval-on-the-permission.jsonld",
+    "message": "constrains a zkp:verifyProof duty or obligation"
+  },
+  {
+    "file": "n09-proved-rule-outside-verify-proof.jsonld",
+    "message": "appears only in a refinement of zkp:verifyProof"
+  },
+  {
+    "file": "n10-obligation-proves-itself.jsonld",
+    "message": "must name, by its uid, another rule"
+  },
+  {
+    "file": "n11-verify-proof-as-permission.jsonld",
+    "message": "not of a permission or a prohibition"
+  }
+]

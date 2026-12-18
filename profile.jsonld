@@ -1,0 +1,158 @@
+{
+  "@context": {
+    "dct": "http://purl.org/dc/terms/",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "vann": "http://purl.org/vocab/vann/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "zkp": "https://w3id.org/zkp-uc/v1/"
+  },
+  "@graph": [
+    {
+      "@id": "zkp:",
+      "@type": [
+        "odrl:Profile",
+        "owl:Ontology",
+        "skos:Collection"
+      ],
+      "dct:conformsTo": [
+        {
+          "@id": "https://www.w3.org/TR/odrl-model/"
+        },
+        {
+          "@id": "https://www.w3.org/TR/odrl-vocab/"
+        }
+      ],
+      "dct:description": {
+        "@language": "en",
+        "@value": "ODRL 2.2 profile that marks the constraints of a rule whose compliance must be kept covered by zero-knowledge compliance attestations recorded on a distributed ledger. It defines the action zkp:verifyProof, which a duty or an obligation uses to require the attestations, the left operand zkp:proofInterval, which bounds the time since the latest accepted attestation, and the left operand zkp:provedRule, which names the rule that a policy-level obligation covers."
+      },
+      "dct:issued": {
+        "@type": "xsd:date",
+        "@value": "2026-01-01"
+      },
+      "dct:license": {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "dct:modified": {
+        "@type": "xsd:date",
+        "@value": "2026-12-18"
+      },
+      "dct:title": {
+        "@language": "en",
+        "@value": "ZKP-UC: Zero-Knowledge Proof Usage-Control profile for ODRL"
+      },
+      "owl:versionInfo": "1.1.0",
+      "rdfs:label": {
+        "@language": "en",
+        "@value": "ZKP-UC ODRL Profile"
+      },
+      "skos:member": [
+        {
+          "@id": "zkp:proofInterval"
+        },
+        {
+          "@id": "zkp:provedRule"
+        },
+        {
+          "@id": "zkp:verifyProof"
+        }
+      ],
+      "vann:preferredNamespacePrefix": "zkp",
+      "vann:preferredNamespaceUri": {
+        "@type": "xsd:anyURI",
+        "@value": "https://w3id.org/zkp-uc/v1/"
+      }
+    },
+    {
+      "@id": "zkp:proofInterval",
+      "@type": [
+        "odrl:LeftOperand",
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "rdfs:isDefinedBy": {
+        "@id": "zkp:"
+      },
+      "rdfs:label": {
+        "@language": "en",
+        "@value": "proof interval"
+      },
+      "rdfs:seeAlso": {
+        "@id": "odrl:timeInterval"
+      },
+      "skos:definition": {
+        "@language": "en",
+        "@value": "The time elapsed since the latest accepted attestation for the covered rule. Right operand value MUST be an xsd:dayTimeDuration."
+      },
+      "skos:note": {
+        "@language": "en",
+        "@value": "Used in a constraint of a zkp:verifyProof duty or obligation. The lteq operator SHOULD be used. When the constraint is omitted, an attestation is required after every transfer. Example: zkp:proofInterval lteq PT24H requires an accepted attestation at most every 24 hours."
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "proof interval"
+      }
+    },
+    {
+      "@id": "zkp:provedRule",
+      "@type": [
+        "odrl:LeftOperand",
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "rdfs:isDefinedBy": {
+        "@id": "zkp:"
+      },
+      "rdfs:label": {
+        "@language": "en",
+        "@value": "proved rule"
+      },
+      "skos:definition": {
+        "@language": "en",
+        "@value": "Used within a refinement of zkp:verifyProof to identify the target rule, by its uid, whose constraints the attestations must cover."
+      },
+      "skos:note": {
+        "@language": "en",
+        "@value": "Only the eq operator SHOULD be used. The right operand is the IRI of the uid of another Rule of the same Policy. A zkp:verifyProof obligation MUST carry exactly one zkp:provedRule refinement, whereas a zkp:verifyProof duty covers the permission it is attached to and carries none."
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "proved rule"
+      }
+    },
+    {
+      "@id": "zkp:verifyProof",
+      "@type": [
+        "odrl:Action",
+        "owl:NamedIndividual",
+        "skos:Concept"
+      ],
+      "odrl:includedIn": {
+        "@id": "odrl:use"
+      },
+      "rdfs:isDefinedBy": {
+        "@id": "zkp:"
+      },
+      "rdfs:label": {
+        "@language": "en",
+        "@value": "verify proof"
+      },
+      "skos:definition": {
+        "@language": "en",
+        "@value": "The duty to keep the constraints of a rule covered by compliance attestations."
+      },
+      "skos:note": {
+        "@language": "en",
+        "@value": "When attached to a permission, it covers the constraints of that permission and acts as a pre-condition that must be fulfilled whenever the permission is exercised. When declared as a policy-level obligation, it covers the rule referenced by its zkp:provedRule refinement. In both cases, the duty binds its assignee. The duty remains fulfilled as long as valid attestations are submitted within the agreed zkp:proofInterval, and lapses once the latest attestation expires."
+      },
+      "skos:prefLabel": {
+        "@language": "en",
+        "@value": "verify proof"
+      }
+    }
+  ]
+}

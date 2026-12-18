@@ -1,31 +1,49 @@
+@prefix zkp: <https://w3id.org/zkp-uc/v1/> .
 @prefix odrl: <http://www.w3.org/ns/odrl/2/> .
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix zkp:  <https://w3id.org/zkp-uc/v1/> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-zkp: a odrl:Profile ;
-    dct:title    "ZKP-UC: Zero-Knowledge Proof Usage-Control profile for ODRL" ;
-    dct:description "Profile extending the ODRL Information Model with the vocabulary required to declare, in a policy, that compliance with a permission, prohibition, or obligation must be proved cryptographically through zero-knowledge proofs verified on a distributed ledger." ;
-    rdfs:isDefinedBy zkp: ;
-    dct:created  "2026-01-01"^^xsd:date .
+zkp:
+    a odrl:Profile, owl:Ontology, skos:Collection ;
+    rdfs:label "ZKP-UC ODRL Profile"@en ;
+    dct:title "ZKP-UC: Zero-Knowledge Proof Usage-Control profile for ODRL"@en ;
+    dct:description "ODRL 2.2 profile that marks the constraints of a rule whose compliance must be kept covered by zero-knowledge compliance attestations recorded on a distributed ledger. It defines the action zkp:verifyProof, which a duty or an obligation uses to require the attestations, the left operand zkp:proofInterval, which bounds the time since the latest accepted attestation, and the left operand zkp:provedRule, which names the rule that a policy-level obligation covers."@en ;
+    owl:versionInfo "1.1.0" ;
+    dct:issued "2026-01-01"^^xsd:date ;
+    dct:modified "2026-12-18"^^xsd:date ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dct:conformsTo <https://www.w3.org/TR/odrl-model/>, <https://www.w3.org/TR/odrl-vocab/> ;
+    vann:preferredNamespacePrefix "zkp" ;
+    vann:preferredNamespaceUri "https://w3id.org/zkp-uc/v1/"^^xsd:anyURI ;
+    skos:member zkp:verifyProof, zkp:proofInterval, zkp:provedRule .
 
-# Action: zkp:verifyProof
-# Attached as a duty on a permission, prohibition, or obligation. Signals
-# that the assignee (or, for self-obligations, the assigner) must generate
-# a zero-knowledge proof of compliance with every constraint of the rule
-# to which the duty is attached, and submit it for on-chain verification.
-zkp:verifyProof a odrl:Action ;
+zkp:verifyProof
+    a odrl:Action, owl:NamedIndividual, skos:Concept ;
+    rdfs:label "verify proof"@en ;
     skos:prefLabel "verify proof"@en ;
-    skos:definition "Duty action signaling that the assignee must generate a zero-knowledge proof of compliance for every constraint of the rule to which this duty is attached, and submit it for on-chain verification."@en ;
+    skos:definition "The duty to keep the constraints of a rule covered by compliance attestations."@en ;
+    skos:note "When attached to a permission, it covers the constraints of that permission and acts as a pre-condition that must be fulfilled whenever the permission is exercised. When declared as a policy-level obligation, it covers the rule referenced by its zkp:provedRule refinement. In both cases, the duty binds its assignee. The duty remains fulfilled as long as valid attestations are submitted within the agreed zkp:proofInterval, and lapses once the latest attestation expires."@en ;
+    odrl:includedIn odrl:use ;
     rdfs:isDefinedBy zkp: .
 
-# Left operand: zkp:proofInterval
-# Used as a constraint on a zkp:verifyProof duty to specify the maximum
-# interval between successive compliance proofs (ISO 8601 duration).
-zkp:proofInterval a odrl:LeftOperand ;
+zkp:proofInterval
+    a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+    rdfs:label "proof interval"@en ;
     skos:prefLabel "proof interval"@en ;
-    skos:definition "Maximum interval between successive compliance proofs. Used as a constraint on the zkp:verifyProof duty to declare the agreed proof cadence (e.g., PT24H, PT30M)."@en ;
+    skos:definition "The time elapsed since the latest accepted attestation for the covered rule. Right operand value MUST be an xsd:dayTimeDuration."@en ;
+    skos:note "Used in a constraint of a zkp:verifyProof duty or obligation. The lteq operator SHOULD be used. When the constraint is omitted, an attestation is required after every transfer. Example: zkp:proofInterval lteq PT24H requires an accepted attestation at most every 24 hours."@en ;
+    rdfs:seeAlso odrl:timeInterval ;
+    rdfs:isDefinedBy zkp: .
+
+zkp:provedRule
+    a odrl:LeftOperand, owl:NamedIndividual, skos:Concept ;
+    rdfs:label "proved rule"@en ;
+    skos:prefLabel "proved rule"@en ;
+    skos:definition "Used within a refinement of zkp:verifyProof to identify the target rule, by its uid, whose constraints the attestations must cover."@en ;
+    skos:note "Only the eq operator SHOULD be used. The right operand is the IRI of the uid of another Rule of the same Policy. A zkp:verifyProof obligation MUST carry exactly one zkp:provedRule refinement, whereas a zkp:verifyProof duty covers the permission it is attached to and carries none."@en ;
     rdfs:isDefinedBy zkp: .

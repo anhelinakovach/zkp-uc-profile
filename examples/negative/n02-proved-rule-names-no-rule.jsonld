@@ -1,0 +1,121 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    {
+      "zkp": "https://w3id.org/zkp-uc/v1/",
+      "ds": "https://w3id.org/dataspaces-policies/",
+      "xsd": "http://www.w3.org/2001/XMLSchema#"
+    }
+  ],
+  "@type": "Agreement",
+  "uid": "urn:agreement:negative:n02-proved-rule-names-no-rule",
+  "profile": [
+    "https://w3id.org/zkp-uc/v1/",
+    "https://w3id.org/dataspaces-policies/"
+  ],
+  "permission": [
+    {
+      "assigner": "did:iota:8709ebe6",
+      "assignee": "did:iota:c41d07e2",
+      "target": "urn:asset:telemetry:vibration",
+      "action": "use",
+      "constraint": [
+        {
+          "leftOperand": "count",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "10000",
+            "@type": "xsd:nonNegativeInteger"
+          }
+        },
+        {
+          "leftOperand": "count",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "100",
+            "@type": "xsd:nonNegativeInteger"
+          },
+          "unit": {
+            "@id": "http://qudt.org/vocab/unit/PER-DAY"
+          }
+        },
+        {
+          "leftOperand": "spatial",
+          "operator": "isPartOf",
+          "rightOperand": {
+            "@id": "http://www.wikidata.org/entity/Q458"
+          }
+        }
+      ],
+      "duty": [
+        {
+          "action": {
+            "@id": "zkp:verifyProof"
+          },
+          "constraint": [
+            {
+              "leftOperand": "zkp:proofInterval",
+              "operator": "lteq",
+              "rightOperand": {
+                "@value": "PT24H",
+                "@type": "xsd:dayTimeDuration"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "obligation": [
+    {
+      "uid": "urn:agreement:a3:freshness",
+      "assigner": "did:iota:c41d07e2",
+      "assignee": "did:iota:8709ebe6",
+      "target": "urn:asset:telemetry:vibration",
+      "action": {
+        "@id": "ds:update"
+      },
+      "constraint": [
+        {
+          "leftOperand": "timeInterval",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "PT30M",
+            "@type": "xsd:dayTimeDuration"
+          }
+        }
+      ]
+    },
+    {
+      "assigner": "did:iota:c41d07e2",
+      "assignee": "did:iota:8709ebe6",
+      "target": "urn:asset:telemetry:vibration",
+      "action": [
+        {
+          "rdf:value": {
+            "@id": "zkp:verifyProof"
+          },
+          "refinement": [
+            {
+              "leftOperand": "zkp:provedRule",
+              "operator": "eq",
+              "rightOperand": {
+                "@id": "urn:agreement:a3:unknown"
+              }
+            }
+          ]
+        }
+      ],
+      "constraint": [
+        {
+          "leftOperand": "zkp:proofInterval",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "PT30M",
+            "@type": "xsd:dayTimeDuration"
+          }
+        }
+      ]
+    }
+  ]
+}

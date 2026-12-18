@@ -1,0 +1,68 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    {
+      "zkp": "https://w3id.org/zkp-uc/v1/",
+      "ds": "https://w3id.org/dataspaces-policies/",
+      "xsd": "http://www.w3.org/2001/XMLSchema#"
+    }
+  ],
+  "@type": "Agreement",
+  "uid": "urn:agreement:example:data-freshness",
+  "profile": [
+    "https://w3id.org/zkp-uc/v1/",
+    "https://w3id.org/dataspaces-policies/"
+  ],
+  "obligation": [
+    {
+      "uid": "urn:agreement:example:data-freshness:update",
+      "assigner": "did:example:consumer",
+      "assignee": "did:example:provider",
+      "target": "urn:asset:telemetry:vibration",
+      "action": {
+        "@id": "ds:update"
+      },
+      "constraint": [
+        {
+          "leftOperand": "timeInterval",
+          "operator": "eq",
+          "rightOperand": {
+            "@value": "PT30M",
+            "@type": "xsd:dayTimeDuration"
+          }
+        }
+      ]
+    },
+    {
+      "assigner": "did:example:consumer",
+      "assignee": "did:example:provider",
+      "target": "urn:asset:telemetry:vibration",
+      "action": [
+        {
+          "rdf:value": {
+            "@id": "zkp:verifyProof"
+          },
+          "refinement": [
+            {
+              "leftOperand": "zkp:provedRule",
+              "operator": "eq",
+              "rightOperand": {
+                "@id": "urn:agreement:example:data-freshness:update"
+              }
+            }
+          ]
+        }
+      ],
+      "constraint": [
+        {
+          "leftOperand": "zkp:proofInterval",
+          "operator": "lteq",
+          "rightOperand": {
+            "@value": "PT30M",
+            "@type": "xsd:dayTimeDuration"
+          }
+        }
+      ]
+    }
+  ]
+}

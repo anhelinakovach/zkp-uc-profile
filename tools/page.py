@@ -1,5 +1,6 @@
 import html
 import json
+import re
 from pathlib import Path
 
 from rdflib import Namespace, URIRef
@@ -69,10 +70,40 @@ def term_section(graph, term):
             f'<div class="scroll"><table>{body}</table></div></section>')
 
 
+TOKEN = re.compile(r'("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|(true|false|null)')
+EXAMPLES = {
+    "agr1": "Agreement 1: access count, daily rate limit and data freshness",
+    "agr2": "Agreement 2: time restriction, attested after every transfer",
+    "agr3": "Agreement 3: access count, daily rate limit, location restriction and data freshness",
+}
+
+
+def highlight(text):
+    out, last = [], 0
+    for match in TOKEN.finditer(text):
+        out.append(esc(text[last:match.start()]))
+        string, colon, number, literal = match.groups()
+        if string is not None and colon is not None:
+            css = "kw" if string.startswith('"@') else "k"
+            out.append(f'<span class="{css}">{esc(string)}</span>{esc(colon)}')
+        elif string is not None:
+            css = "z" if string.startswith('"zkp:') or "w3id.org/zkp-uc/" in string else "s"
+            out.append(f'<span class="{css}">{esc(string)}</span>')
+        else:
+            out.append(f'<span class="n">{esc(number or literal)}</span>')
+        last = match.end()
+    out.append(esc(text[last:]))
+    return "".join(out)
+
+
+def json_block(text):
+    return f'<pre class="json"><code>{highlight(text.rstrip())}</code></pre>'
+
+
 def example(path):
-    text = path.read_text().rstrip("\n")
-    return (f'<h3 id="example-{path.stem}">{esc(path.stem)}</h3>'
-            f'<p><a href="examples/{path.name}">examples/{path.name}</a></p><pre><code>{esc(text)}</code></pre>')
+    title = EXAMPLES.get(path.stem, path.stem)
+    return (f'<details id="example-{path.stem}"><summary>{esc(title)}</summary>'
+            f'<p><a href="examples/{path.name}">examples/{path.name}</a></p>{json_block(path.read_text())}</details>')
 
 
 def pattern_rows():
@@ -83,8 +114,8 @@ def pattern_rows():
             f'<tr id="pattern-{stem}"><td>{esc(name)}</td><td>Cat. {category}</td><td>{code(constraint)}</td>'
             f'<td><a href="examples/patterns/{path.name}">{esc(path.name)}</a></td></tr>')
     details = "".join(
-        f'<details><summary>{esc(name)}</summary><pre><code>'
-        f'{esc((ROOT / "examples" / "patterns" / f"{stem}.jsonld").read_text().rstrip())}</code></pre></details>'
+        f'<details><summary>{esc(name)}</summary>'
+        f'{json_block((ROOT / "examples" / "patterns" / f"{stem}.jsonld").read_text())}</details>'
         for stem, name, _, _ in PATTERNS)
     return "".join(rows), details
 
@@ -93,10 +124,8 @@ def render(graph, examples):
     zkp = URIRef(BASE)
     title = one(graph, zkp, DCTERMS.title)
     meta = [("Identifier and namespace", code(BASE)), ("Version", esc(one(graph, zkp, OWL.versionInfo))),
-            ("Issued", esc(one(graph, zkp, DCTERMS.issued))), ("Modified", esc(one(graph, zkp, DCTERMS.modified))),
             ("Profile of", '<a href="https://www.w3.org/TR/odrl-model/">ODRL Information Model 2.2</a> and '
                            '<a href="https://www.w3.org/TR/odrl-vocab/">ODRL Vocabulary &amp; Expression 2.2</a>'),
-            ("Preferred prefix", code("zkp")),
             ("License", f'<a href="{esc(one(graph, zkp, DCTERMS.license))}">CC BY 4.0</a>')]
     meta_html = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in meta)
     summary = "".join(
@@ -106,10 +135,6 @@ def render(graph, examples):
     terms = "".join(term_section(graph, t) for t in TERMS)
     examples_html = "".join(example(p) for p in examples)
     pattern_table, pattern_details = pattern_rows()
-    downloads = [("profile.ttl", "Vocabulary, Turtle"), ("profile.jsonld", "Vocabulary, JSON-LD"),
-                 ("profile.rdf", "Vocabulary, RDF/XML"), ("context.jsonld", "JSON-LD context"),
-                 ("shapes.ttl", "SHACL shapes"), ("prof.ttl", "Profile description, W3C PROF")]
-    downloads_html = "".join(f'<tr><td><a href="{f}">{code(f)}</a></td><td>{d}</td></tr>' for f, d in downloads)
     style = (ROOT / "tools" / "style.css").read_text()
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -130,9 +155,8 @@ def render(graph, examples):
 <dl class="meta">{meta_html}</dl>
 <nav><ul>
 <li><a href="#overview">Overview</a></li><li><a href="#terms">Terms</a></li><li><a href="#policies">Writing a policy</a></li>
-<li><a href="#semantics">Semantics</a></li><li><a href="#alignment">Alignment with ODRL 2.2</a></li>
-<li><a href="#examples">Examples</a></li><li><a href="#patterns">Policy patterns</a></li>
-<li><a href="#downloads">Downloads</a></li>
+<li><a href="#semantics">Semantics</a></li>
+<li><a href="#patterns">Policy patterns</a></li><li><a href="#examples">Examples</a></li><li><a href="#alignment">Alignment with ODRL 2.2</a></li>
 </ul></nav>
 </header>
 <main>
@@ -150,11 +174,20 @@ def render(graph, examples):
 <li><strong>Duty of a permission.</strong> The duty covers the constraints of the permission it is attached to. Its assignee, by default the assignee of the permission, keeps them covered.</li>
 <li><strong>Policy-level obligation.</strong> An obligation cannot carry a duty in ODRL, because <code>odrl:duty</code> relates a Duty to a Permission only. A rule such as an obligation of the provider is therefore covered by a second obligation whose action is <code>zkp:verifyProof</code>, refined by <code>zkp:provedRule</code> with the <code>uid</code> of the covered rule. In ODRL JSON-LD, a refined action is written with <code>rdf:value</code>.</li>
 </ul>
-<pre><code>{esc(json.dumps({"action": [{"rdf:value": {"@id": "zkp:verifyProof"}, "refinement": [{"leftOperand": "zkp:provedRule", "operator": "eq", "rightOperand": {"@id": "urn:agreement:a3:freshness"}}]}], "constraint": [{"leftOperand": "zkp:proofInterval", "operator": "lteq", "rightOperand": {"@value": "PT30M", "@type": "xsd:dayTimeDuration"}}]}, indent=2))}</code></pre>
+{json_block(json.dumps({"action": [{"rdf:value": {"@id": "zkp:verifyProof"}, "refinement": [{"leftOperand": "zkp:provedRule", "operator": "eq", "rightOperand": {"@id": "urn:agreement:a3:freshness"}}]}], "constraint": [{"leftOperand": "zkp:proofInterval", "operator": "lteq", "rightOperand": {"@value": "PT30M", "@type": "xsd:dayTimeDuration"}}]}, indent=2))}
 <p>A <code>zkp:proofInterval</code> constraint on the duty or obligation sets how often an attestation is due. Without it, an attestation is due after every transfer.</p>
 
 <h2 id="semantics">Semantics</h2>
 <p>Following the ODRL Information Model, a Duty is fulfilled if all its constraints are satisfied and its action, with all refinements satisfied, has been exercised. The action <code>zkp:verifyProof</code> is exercised by submitting a compliance attestation for the covered rule that the ledger accepts, and the constraint <code>zkp:proofInterval lteq D</code> is satisfied while the time elapsed since the latest accepted attestation does not exceed <code>D</code>. A <code>zkp:verifyProof</code> duty therefore remains satisfied as long as valid attestations are submitted within the agreed interval, and lapses once the latest attestation expires. When attached to a permission, it acts as a standard ODRL pre-condition, so the duty must be satisfied whenever the permission is exercised. In both forms, the duty binds its assignee.</p>
+
+<h2 id="patterns">Policy patterns</h2>
+<p>One complete agreement for every policy pattern that the circuits enforce. The constraint of the pattern sits under a <code>zkp:verifyProof</code> duty with a 24-hour interval, except for data freshness, which a <code>zkp:verifyProof</code> obligation covers every 30 minutes. Category 1 patterns are measured by the proving party, and category 2 patterns are certified by a trusted attester. Refined actions use the <code>rdf:value</code> form of the ODRL Information Model, and units, areas and currencies are IRIs.</p>
+<div class="scroll"><table><tr><th>Pattern</th><th>Category</th><th>ODRL constraint</th><th>Agreement</th></tr>{pattern_table}</table></div>
+{pattern_details}
+
+<h2 id="examples">Examples</h2>
+<p>Below are examples of contract agreements under an industrial use case. Agreement 3 combines a permission duty with a 24-hour interval and an obligation of the provider that a second obligation covers every 30 minutes through <code>zkp:provedRule</code>. Agreement 2 omits the interval, so an attestation is due after every transfer. The party identifiers are placeholders.</p>
+{examples_html}
 
 <h2 id="alignment">Alignment with ODRL 2.2</h2>
 <ul>
@@ -164,19 +197,6 @@ def render(graph, examples):
 <li><code>zkp:provedRule</code> refers to a rule by its <code>uid</code>, which ODRL allows on every Rule so that other rules can reference it.</li>
 <li>The examples conform to the SHACL shapes of the ODRL Information Model published in <a href="https://github.com/w3c/poe">w3c/poe</a>.</li>
 </ul>
-
-<h2 id="examples">Examples</h2>
-<p>The three agreements of the industrial use case. Agreement 3 combines a permission duty with a 24-hour interval and an obligation of the provider that a second obligation covers every 30 minutes through <code>zkp:provedRule</code>. Agreement 2 omits the interval, so an attestation is due after every transfer. The party identifiers are placeholders.</p>
-{examples_html}
-
-<h2 id="patterns">Policy patterns</h2>
-<p>One complete agreement for every policy pattern that the circuits enforce, each with the constraint of the pattern under a <code>zkp:verifyProof</code> duty with a 24-hour interval, except data freshness, which a <code>zkp:verifyProof</code> obligation covers every 30 minutes. Category 1 patterns are measured by the proving party, and category 2 patterns are certified by a trusted attester. Refined actions use the <code>rdf:value</code> form of the ODRL Information Model, and units, areas and currencies are IRIs.</p>
-<div class="scroll"><table><tr><th>Pattern</th><th>Category</th><th>ODRL constraint</th><th>Agreement</th></tr>{pattern_table}</table></div>
-{pattern_details}
-
-<h2 id="downloads">Downloads</h2>
-<div class="scroll"><table><tr><th>File</th><th>Content</th></tr>{downloads_html}</table></div>
-<p>The identifier <code>{BASE}</code> resolves by content negotiation to this page, to <code>profile.ttl</code> for <code>text/turtle</code>, and to <code>context.jsonld</code> for <code>application/ld+json</code>, so that the namespace can be used as a JSON-LD context. Each term IRI resolves to its section of this page.</p>
 </main>
 </body>
 </html>

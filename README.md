@@ -2,7 +2,7 @@
 
 The Zero-Knowledge Proof Usage-Control profile for ODRL 2.2, its SHACL shapes, the agreements of the industrial use case as examples, a validator, and the files that publish the profile at `https://w3id.org/zkp-uc/v1/`.
 
-The profile marks the constraints of a rule whose compliance must be kept covered by zero-knowledge compliance attestations recorded on a distributed ledger. It defines three terms.
+The profile marks the constraints of a rule whose compliance must be kept covered by zero-knowledge compliance attestations recorded on a distributed ledger. It defines the following three terms.
 
 | Term | Type | Use |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ The command prints `ok` or the findings of two checks. Findings labelled `[profi
 
 ## Publication
 
-The repository root is served by GitHub Pages at `https://anhelinakovach.github.io/zkp-uc-profile/`. `w3id/ids/zkp-uc/.htaccess` redirects the namespace by content negotiation to the specification, to `profile.ttl` for `text/turtle`, to `profile.rdf` for `application/rdf+xml`, and to `context.jsonld` for `application/ld+json`, so that the namespace also serves as a JSON-LD context. Each term IRI redirects to its section of the specification.
+The repository root is served by GitHub Pages at `https://anhelinakovach.github.io/zkp-uc-profile/`. `w3id/ids/zkp-uc/.htaccess` redirects the namespace by content negotiation to the specification, to `profile.ttl` for `text/turtle`, to `profile.rdf` for `application/rdf+xml`, and to `context.jsonld` for `application/ld+json`, so that the namespace also serves as a JSON-LD context. Term IRIs redirect to their section of the specification.
 
 ## Licences
 
